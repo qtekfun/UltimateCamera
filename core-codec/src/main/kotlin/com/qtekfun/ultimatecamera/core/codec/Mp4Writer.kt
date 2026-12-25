@@ -109,7 +109,7 @@ internal class TrackMuxer<F>(private val sink: MuxerSink<F>, private val expecte
     }
 
     @Suppress("LongParameterList")
-    fun writeSample(track: Int, buffer: ByteBuffer, offset: Int, size: Int, presentationTimeUs: Long, flags: Int) = synchronized(lock) {
+    fun writeSample(track: Int, buffer: ByteBuffer, offset: Int, size: Int, presentationTimeUs: Long, flags: Int): Unit = synchronized(lock) {
         if (stopped) return
         if (started) {
             write(track, buffer, offset, size, presentationTimeUs, flags)
@@ -132,7 +132,7 @@ internal class TrackMuxer<F>(private val sink: MuxerSink<F>, private val expecte
             .onFailure { error = error ?: "writeSampleData: ${it.message}" }
     }
 
-    fun stop() = synchronized(lock) {
+    fun stop(): Unit = synchronized(lock) {
         if (stopped) return
         stopped = true
         if (started) runCatching { sink.stop() }.onFailure { error = error ?: "muxer.stop: ${it.message}" }
