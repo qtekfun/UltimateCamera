@@ -1,5 +1,7 @@
 package com.qtekfun.ultimatecamera.core.settings
 
+import androidx.datastore.preferences.core.byteArrayPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -106,5 +108,21 @@ class SettingsBackupTest {
         target.backup!!.restoreValues(mapOf("max_brightness" to SettingValue.Text("yes")), replace = false)
         assertEquals(SettingValue.Text("yes"), target.backup!!.exportValues()["max_brightness"])
         assertFalse("a value of the wrong type reads as the default", target.settings.first().maxBrightness)
+    }
+
+    @Test
+    fun decimalsAreBackedUpAndUnknownTypesAreLeftOut() = runBlocking {
+        val source = open("source")
+        source.dataStore.edit {
+            it[doublePreferencesKey("future_double")] = 1.5
+            it[byteArrayPreferencesKey("future_bytes")] = byteArrayOf(1)
+        }
+        val values = source.backup!!.exportValues()
+        assertEquals(SettingValue.DoubleValue(1.5), values["future_double"])
+        assertFalse("future_bytes" in values)
+
+        val target = open("target")
+        target.backup!!.restoreValues(values, replace = false)
+        assertEquals(values, target.backup!!.exportValues())
     }
 }
