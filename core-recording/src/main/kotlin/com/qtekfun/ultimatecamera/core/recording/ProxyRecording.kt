@@ -68,7 +68,7 @@ class AudioMirror(private val writer: Mp4Writer) {
     @Volatile private var track: Mp4Writer.Track? = null
     private var added = false
 
-    fun onFormat(format: MediaFormat) = synchronized(this) {
+    fun onFormat(format: MediaFormat): Unit = synchronized(this) {
         if (added) return
         added = true
         track = runCatching { writer.addTrack(format) }.getOrNull()

@@ -70,7 +70,9 @@ val (releaseSigning, signingProblem) = run {
 
 android {
     namespace = "com.qtekfun.ultimatecamera"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.qtekfun.ultimatecamera"

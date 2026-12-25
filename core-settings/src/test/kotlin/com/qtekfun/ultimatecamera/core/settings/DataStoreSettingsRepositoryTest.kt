@@ -302,4 +302,20 @@ class DataStoreSettingsRepositoryTest {
     }
 
     private fun <T> Set<T>.symmetricDifference(other: Set<T>): Set<T> = (this - other) + (other - this)
+
+    @Test
+    fun blankTextsClearTheStoredChoice() = runBlocking {
+        val repository = open()
+        repository.setRecordingLocationMode("phone")
+        repository.setRecordingTreeUri("content://tree")
+        repository.setLook(LookSlot.RECORDING, "lib:abc")
+        repository.setAudioInputKey("usb:mic")
+
+        repository.setRecordingLocationMode(" ")
+        repository.setRecordingTreeUri("")
+        repository.setLook(LookSlot.RECORDING, " ")
+        repository.setAudioInputKey("")
+
+        assertEquals(AppSettings.DEFAULT, repository.settings.first())
+    }
 }

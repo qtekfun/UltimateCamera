@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -154,5 +155,23 @@ class WriteSpeedTestTest {
     fun wavBitrate() {
         assertEquals(2_304_000L, RecordingStreams.wavBitsPerSecond(48_000, 24, 2))
         assertEquals(1_536_000L, RecordingStreams.wavBitsPerSecond(48_000, 16, 2))
+    }
+
+    @Test
+    fun invalidConfigurationsAndMeasurementsAreRefused() {
+        val invalid = listOf<() -> Any>(
+            { WriteSpeedTest.Config(bufferBytes = 0) },
+            { WriteSpeedTest.Config(minBytes = 0) },
+            { WriteSpeedTest.Config(maxBytes = mib, minBytes = 2 * mib) },
+            { WriteSpeedTest.Config(syncEveryBytes = 0) },
+            { WriteSpeedTest.Config(maxDurationNanos = 0) },
+            { WriteSpeedTest.Config(freeFraction = 0.0) },
+            { WriteSpeedTest.Config(freeFraction = 1.5) },
+            { WriteSpeedResult(bytes = -1, elapsedNanos = 1) },
+            { WriteSpeedResult(bytes = 1, elapsedNanos = 0) },
+            { RecordingStreams(videoBitsPerSecond = 0) },
+            { RecordingStreams(videoBitsPerSecond = 1, audioBitsPerSecond = -1) }
+        )
+        invalid.forEach { assertThrows(IllegalArgumentException::class.java) { it() } }
     }
 }
